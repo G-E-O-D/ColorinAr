@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Colorín Cobra Vida</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════
+       PANTALLA INICIAL (SPLASH)
+  ═══════════════════════════════════════════════════ -->
+  <div id="splash-screen" class="screen active">
+    <div class="splash-bg"></div>
+    <div class="splash-content">
+
+      <div class="brand-logo">
+        <div class="brand-icon-wrap">
+          <span class="brand-icon">🎨</span>
+          <span class="brand-sparkle s1">✨</span>
+          <span class="brand-sparkle s2">⭐</span>
+          <span class="brand-sparkle s3">✨</span>
+        </div>
+        <h1 class="brand-title">Colorín<br /><span class="brand-cobra">Cobra Vida</span></h1>
+      </div>
+
+      <p class="splash-tagline">¡Tu cuento está a punto de cobrar vida!</p>
+
+      <div class="splash-instructions">
+        <div class="instruction-item">
+          <span class="instruction-icon">📖</span>
+          <p>Abrí tu cuento en la página que querés ver</p>
+        </div>
+        <div class="instruction-item">
+          <span class="instruction-icon">📱</span>
+          <p>Apuntá tu cámara hacia la página</p>
+        </div>
+        <div class="instruction-item">
+          <span class="instruction-icon">✨</span>
+          <p>¡Mirá cómo cobra vida!</p>
+        </div>
+      </div>
+
+      <div class="splash-actions">
+        <button id="btn-activate" class="btn-primary">
+          <span class="btn-icon">📷</span> Activar cámara
+        </button>
+        <button id="btn-simulate" class="btn-secondary">
+          Ver demo sin cámara
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       PANTALLA: PERMISO DENEGADO
+  ═══════════════════════════════════════════════════ -->
+  <div id="denied-screen" class="screen">
+    <div class="center-content">
+      <span class="big-icon">📷</span>
+      <h2>Cámara no disponible</h2>
+      <p>Para usar Colorín Cobra Vida necesitás permitir el acceso a tu cámara.</p>
+      <p class="hint">Revisá los permisos en la configuración de tu navegador y recargá la página.</p>
+      <button id="btn-retry" class="btn-primary">Volver a intentar</button>
+      <button id="btn-simulate-from-denied" class="btn-secondary">Ver demo sin cámara</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       PANTALLA AR
+  ═══════════════════════════════════════════════════ -->
+  <div id="ar-screen" class="screen">
+
+    <!-- MindAR monta aquí su canvas y video -->
+    <div id="mindar-container"></div>
+
+    <!-- Overlay de UI sobre el AR -->
+    <div id="ar-ui" class="ar-ui">
+
+      <!-- Indicador de búsqueda -->
+      <div id="scan-indicator" class="scan-indicator">
+        <div class="scan-corners">
+          <span class="corner tl"></span>
+          <span class="corner tr"></span>
+          <span class="corner bl"></span>
+          <span class="corner br"></span>
+        </div>
+        <p class="scan-text">Apuntá hacia la página de tu cuento</p>
+        <div class="scan-pulse"></div>
+      </div>
+
+      <!-- Indicador: marcador encontrado -->
+      <div id="found-badge" class="found-badge hidden">
+        ✨ ¡Lo encontré!
+      </div>
+
+      <!-- Controles -->
+      <div class="ar-controls">
+        <button id="btn-sound" class="ctrl-btn" title="Silenciar / Activar sonido" aria-label="Sonido">
+          🔊
+        </button>
+        <button id="btn-exit-ar" class="ctrl-btn ctrl-exit" title="Salir" aria-label="Salir">
+          ✕
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       PANTALLA SIMULACIÓN (SIN CÁMARA)
+  ═══════════════════════════════════════════════════ -->
+  <div id="sim-screen" class="screen">
+
+    <div class="sim-banner">
+      🖥️ MODO SIMULACIÓN — Sin cámara real
+    </div>
+
+    <div id="sim-container"></div>
+
+    <div class="ar-controls">
+      <button id="btn-exit-sim" class="ctrl-btn ctrl-exit" title="Salir" aria-label="Salir">
+        ✕
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       PANTALLA ERROR
+  ═══════════════════════════════════════════════════ -->
+  <div id="error-screen" class="screen">
+    <div class="center-content">
+      <span class="big-icon">⚠️</span>
+      <h2>Algo salió mal</h2>
+      <p id="error-message">Error desconocido.</p>
+      <button id="btn-error-back" class="btn-primary">Volver al inicio</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       PANTALLA CARGANDO
+  ═══════════════════════════════════════════════════ -->
+  <div id="loading-screen" class="screen">
+    <div class="center-content">
+      <div class="loader-ring"></div>
+      <p id="loading-text" class="loading-text">Iniciando cámara…</p>
+    </div>
+  </div>
+
+  <!-- CDN: MindAR + Three.js (cargado aquí para disponibilidad global) -->
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"></script>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
