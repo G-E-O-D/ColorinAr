@@ -10,11 +10,11 @@
  * La escena (Benja + caña + agua) ocupa y ∈ [-0.35, 0.12].
  * El agua está en y ∈ [-0.35, -0.08].
  */
+import * as THREE from 'three';
 import type {
   Group, Mesh, Points, Line,
   BufferGeometry, Material,
-  ShaderMaterial, MeshBasicMaterial, MeshPhongMaterial,
-  PointsMaterial, LineBasicMaterial,
+  MeshBasicMaterial, PointsMaterial,
 } from 'three';
 
 export class BenjaAnimation {

@@ -1,38 +1,30 @@
+﻿import '@fontsource/nunito/400.css';
+import '@fontsource/nunito/600.css';
+import '@fontsource/nunito/700.css';
+import '@fontsource/nunito/800.css';
+import '@fontsource/nunito/900.css';
 import { ARExperience } from './ar/ARExperience';
 import { SimulationMode } from './simulation/SimulationMode';
 
-/* ──────────────────────────────────────────────────────────────
-   Estados de la app
-────────────────────────────────────────────────────────────── */
-type AppState =
-  | 'splash'
-  | 'loading'
-  | 'denied'
-  | 'ar'
-  | 'simulation'
-  | 'error';
+type AppState = 'splash' | 'loading' | 'denied' | 'ar' | 'simulation' | 'error';
 
-/* ──────────────────────────────────────────────────────────────
-   Clase principal
-────────────────────────────────────────────────────────────── */
 class App {
   private state: AppState = 'splash';
   private ar: ARExperience | null = null;
   private sim: SimulationMode | null = null;
-  private soundEnabled = true;
+  private soundEnabled = false;
 
-  /* ── Elementos del DOM ─────────────────────────────────── */
   private screens: Record<string, HTMLElement> = {};
   private scanIndicator!: HTMLElement;
   private foundBadge!: HTMLElement;
   private loadingText!: HTMLElement;
   private errorMsg!: HTMLElement;
-  private btnSound!: HTMLButtonElement;
+  private soundBtns: HTMLButtonElement[] = [];
 
-  /* ── Init ──────────────────────────────────────────────── */
   init(): void {
     this.cacheElements();
     this.bindEvents();
+    this.updateSoundButton();
     this.setState('splash');
   }
 
@@ -46,72 +38,69 @@ class App {
     this.foundBadge    = document.getElementById('found-badge')!;
     this.loadingText   = document.getElementById('loading-text')!;
     this.errorMsg      = document.getElementById('error-message')!;
-    this.btnSound      = document.getElementById('btn-sound') as HTMLButtonElement;
+    this.soundBtns     = [...document.querySelectorAll<HTMLButtonElement>('.btn-sound')];
   }
 
   private bindEvents(): void {
-    /* splash */
     this.on('btn-activate',   () => this.requestCameraAndStart());
     this.on('btn-simulate',   () => this.startSimulation());
-
-    /* denied */
     this.on('btn-retry',                () => this.requestCameraAndStart());
     this.on('btn-simulate-from-denied', () => this.startSimulation());
-
-    /* AR controles */
-    this.on('btn-exit-ar', () => this.stopAR());
-    this.on('btn-sound',   () => this.toggleSound());
-
-    /* simulation */
+    this.on('btn-exit-ar',  () => this.stopAR());
     this.on('btn-exit-sim', () => this.stopSimulation());
-
-    /* error */
     this.on('btn-error-back', () => this.setState('splash'));
+    this.soundBtns.forEach((btn) => btn.addEventListener('click', () => this.toggleSound()));
   }
 
   private on(id: string, fn: () => void): void {
     document.getElementById(id)?.addEventListener('click', fn);
   }
 
-  /* ── Gestión de estado ─────────────────────────────────── */
+  /** Verifica soporte WebGL. Devuelve false si el navegador no lo soporta. */
+  private checkWebGL(): boolean {
+    try {
+      const canvas = document.createElement('canvas');
+      return !!(canvas.getContext('webgl2') || canvas.getContext('webgl'));
+    } catch {
+      return false;
+    }
+  }
+
   private setState(newState: AppState): void {
     this.state = newState;
-
-    /* ocultar todas las pantallas */
     Object.values(this.screens).forEach((el) => el.classList.remove('active'));
-
     switch (newState) {
-      case 'splash':
-        this.screens['splash-screen']?.classList.add('active');
-        break;
-      case 'loading':
-        this.screens['loading-screen']?.classList.add('active');
-        break;
-      case 'denied':
-        this.screens['denied-screen']?.classList.add('active');
-        break;
+      case 'splash':     this.screens['splash-screen']?.classList.add('active');  break;
+      case 'loading':    this.screens['loading-screen']?.classList.add('active'); break;
+      case 'denied':     this.screens['denied-screen']?.classList.add('active');  break;
       case 'ar':
         this.screens['ar-screen']?.classList.add('active');
         this.showScanning(true);
         break;
-      case 'simulation':
-        this.screens['sim-screen']?.classList.add('active');
-        break;
-      case 'error':
-        this.screens['error-screen']?.classList.add('active');
-        break;
+      case 'simulation': this.screens['sim-screen']?.classList.add('active');     break;
+      case 'error':      this.screens['error-screen']?.classList.add('active');   break;
     }
   }
 
-  /* ── Cámara y AR ───────────────────────────────────────── */
   private async requestCameraAndStart(): Promise<void> {
-    /* verificar que el archivo .mind existe antes de iniciar */
+    if (!this.checkWebGL()) {
+      this.showError(
+        'WebGL no está disponible en este navegador.<br>' +
+        'La experiencia AR requiere WebGL activo.<br><br>' +
+        '<strong>En Chrome (PC):</strong> activá la aceleración por hardware en<br>' +
+        '<code>chrome://settings/system</code> y reiniciá Chrome.<br><br>' +
+        'En el celular este problema no ocurre normalmente.<br>' +
+        'Podés usar <em>Ver demo sin cámara</em> para previsualizar en este equipo.'
+      );
+      return;
+    }
+
     const mindExists = await this.checkMindFile();
     if (!mindExists) {
       this.showError(
         'El archivo de marcador (pagina-05.mind) no se encontró.<br>' +
-        'Abrí <strong>tools/compile-marker.html</strong> en un navegador ' +
-        'para generarlo y copialo a <code>public/assets/markers/</code>.'
+        'Abrí <strong>/tools/compile-marker.html</strong> para generarlo ' +
+        'y copialo a <code>public/assets/markers/</code>.'
       );
       return;
     }
@@ -120,9 +109,8 @@ class App {
     this.setState('loading');
 
     try {
-      /* solicitar permiso de cámara explícitamente */
       const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-      stream.getTracks().forEach((t) => t.stop()); /* liberar inmediatamente */
+      stream.getTracks().forEach((t) => t.stop());
     } catch {
       this.setState('denied');
       return;
@@ -141,16 +129,14 @@ class App {
           this.showScanning(true);
           this.foundBadge.classList.add('hidden');
         },
-        onError: (err) => {
-          this.showError(err.message);
-        },
+        onError: (err) => this.showError(err.message),
       });
 
+      this.ar.setMuted(!this.soundEnabled);
       await this.ar.start();
       this.setState('ar');
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      /* cámara denegada */
       if (msg.toLowerCase().includes('permission') || msg.toLowerCase().includes('denied')) {
         this.setState('denied');
       } else {
@@ -162,30 +148,37 @@ class App {
   private stopAR(): void {
     this.ar?.stop();
     this.ar = null;
-    /* limpiar el contenedor */
     const c = document.getElementById('mindar-container');
     if (c) c.innerHTML = '';
     this.setState('splash');
   }
 
-  /* ── Simulación ────────────────────────────────────────── */
   private startSimulation(): void {
+    if (!this.checkWebGL()) {
+      this.showError(
+        'WebGL no está disponible en este navegador.<br>' +
+        'El modo simulación requiere WebGL activo.<br><br>' +
+        '<strong>En Chrome (PC):</strong> activá la aceleración por hardware en<br>' +
+        '<code>chrome://settings/system</code> y reiniciá Chrome.'
+      );
+      return;
+    }
+
     this.setState('simulation');
     const container = document.getElementById('sim-container')!;
     this.sim = new SimulationMode(container);
+    this.sim.setMuted(!this.soundEnabled);
     this.sim.start();
   }
 
   private stopSimulation(): void {
     this.sim?.stop();
     this.sim = null;
-    /* limpiar el canvas */
     const c = document.getElementById('sim-container');
     if (c) c.innerHTML = '';
     this.setState('splash');
   }
 
-  /* ── Helpers de UI ─────────────────────────────────────── */
   private showScanning(active: boolean): void {
     this.scanIndicator?.classList.toggle('hidden', !active);
   }
@@ -199,7 +192,18 @@ class App {
 
   private toggleSound(): void {
     this.soundEnabled = !this.soundEnabled;
-    this.btnSound.textContent = this.soundEnabled ? '🔊' : '🔇';
+    this.updateSoundButton();
+    this.ar?.setMuted(!this.soundEnabled);
+    this.sim?.setMuted(!this.soundEnabled);
+  }
+
+  private updateSoundButton(): void {
+    const icon  = this.soundEnabled ? '🔊' : '🔇';
+    const title = this.soundEnabled ? 'Silenciar' : 'Activar sonido';
+    this.soundBtns.forEach((btn) => {
+      btn.textContent = icon;
+      btn.title = title;
+    });
   }
 
   private setLoadingText(text: string): void {
@@ -211,7 +215,6 @@ class App {
     this.setState('error');
   }
 
-  /* Verifica si el .mind file está disponible */
   private async checkMindFile(): Promise<boolean> {
     try {
       const res = await fetch('/assets/markers/pagina-05.mind', { method: 'HEAD' });
@@ -222,7 +225,6 @@ class App {
   }
 }
 
-/* ── Bootstrap ─────────────────────────────────────────────── */
 document.addEventListener('DOMContentLoaded', () => {
   const app = new App();
   app.init();

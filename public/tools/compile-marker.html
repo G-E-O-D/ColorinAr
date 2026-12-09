@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compilar marcador — Colorín Cobra Vida</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: #1a1a2e; color: #fff;
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      background: #16213e; border-radius: 16px;
+      padding: 32px; max-width: 580px; width: 100%;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+    }
+    h1 { font-size: 22px; margin-bottom: 6px; }
+    .subtitle { color: rgba(255,255,255,0.6); font-size: 14px; margin-bottom: 24px; line-height: 1.5; }
+
+    .step { margin-bottom: 20px; }
+    .step label { display: block; font-weight: 700; margin-bottom: 8px; font-size: 14px; }
+
+    .file-input-wrap {
+      border: 2px dashed rgba(0,188,212,0.5);
+      border-radius: 10px; padding: 16px 20px;
+      cursor: pointer; transition: border-color 0.2s;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .file-input-wrap:hover { border-color: #00bcd4; }
+    .file-input-wrap input { display: none; }
+    .file-icon { font-size: 28px; }
+    .file-hint { font-size: 13px; color: rgba(255,255,255,0.65); line-height: 1.4; }
+    .file-hint strong { color: #fff; }
+
+    #preview-wrap { display: none; margin-top: 12px; }
+    #preview { max-width: 100%; border-radius: 8px; border: 1.5px solid rgba(255,255,255,0.1); }
+
+    button {
+      display: block; width: 100%;
+      padding: 14px; margin-top: 8px;
+      font-size: 16px; font-weight: 700;
+      border: none; border-radius: 10px; cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    button:not(:disabled):active { transform: scale(0.98); }
+
+    #btn-compile {
+      background: linear-gradient(135deg, #00bcd4, #0288d1);
+      color: #fff;
+    }
+    #btn-download {
+      background: linear-gradient(135deg, #ffd700, #ffa500);
+      color: #1a1a1a; display: none; margin-top: 12px;
+    }
+
+    .progress-wrap {
+      display: none; margin-top: 16px;
+      background: rgba(255,255,255,0.08); border-radius: 8px; overflow: hidden; height: 10px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #00bcd4, #6c3fc9);
+      width: 0%; transition: width 0.2s;
+    }
+
+    .status {
+      margin-top: 12px; font-size: 14px; font-weight: 600;
+      color: rgba(255,255,255,0.75); min-height: 20px;
+      text-align: center;
+    }
+    .status.ok  { color: #69f0ae; }
+    .status.err { color: #ff6b6b; }
+
+    .info-box {
+      margin-top: 24px; padding: 14px 16px;
+      background: rgba(0,188,212,0.1); border-left: 3px solid #00bcd4;
+      border-radius: 0 8px 8px 0; font-size: 13px; line-height: 1.6;
+      color: rgba(255,255,255,0.8);
+    }
+    .info-box code {
+      background: rgba(255,255,255,0.1); padding: 1px 5px; border-radius: 4px;
+      font-family: monospace; font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h1>🎯 Compilar marcador</h1>
+  <p class="subtitle">
+    Esta herramienta compila la imagen de la ilustración en el formato
+    <strong>.mind</strong> que utiliza MindAR para el reconocimiento de imágenes.
+    Ejecutá este proceso una sola vez.
+  </p>
+
+  <!-- PASO 1: seleccionar imagen -->
+  <div class="step">
+    <label>1. Seleccioná la imagen de la página a compilar</label>
+    <div class="file-input-wrap" id="drop-zone">
+      <span class="file-icon">🖼️</span>
+      <div class="file-hint">
+        <strong>Hacé clic o arrastrá la imagen aquí</strong><br />
+        Usá <code>maquetado-pagina-05.png</code> (carpeta <code>public/assets/markers/</code>)
+      </div>
+      <input type="file" id="img-input" accept="image/png,image/jpeg,image/jpg" />
+    </div>
+    <div id="preview-wrap">
+      <img id="preview" src="" alt="Vista previa de la ilustración" />
+    </div>
+  </div>
+
+  <!-- PASO 2: compilar -->
+  <div class="step">
+    <label>2. Compilar</label>
+    <button id="btn-compile" disabled>Compilar marcador</button>
+    <div class="progress-wrap" id="progress-wrap">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+    <p class="status" id="status">Seleccioná una imagen para comenzar.</p>
+  </div>
+
+  <!-- PASO 3: descargar -->
+  <button id="btn-download">⬇️ Descargar pagina-05.mind</button>
+
+  <div class="info-box">
+    <strong>¿Qué hacer con el archivo descargado?</strong><br />
+    Copiá <code>pagina-05.mind</code> a:<br />
+    <code>ColorinAr/public/assets/markers/pagina-05.mind</code><br /><br />
+    Luego ejecutá <code>npm run dev</code> o <code>npm run build</code>
+    para usar el marcador en la experiencia AR.
+  </div>
+</div>
+
+<script type="module">
+  import { Compiler } from '/lib/mindar-image.prod.js';
+
+  const imgInput   = document.getElementById('img-input');
+  const dropZone   = document.getElementById('drop-zone');
+  const previewImg = document.getElementById('preview');
+  const previewWrap= document.getElementById('preview-wrap');
+  const btnCompile = document.getElementById('btn-compile');
+  const btnDl      = document.getElementById('btn-download');
+  const progressWrap=document.getElementById('progress-wrap');
+  const progressBar= document.getElementById('progress-bar');
+  const statusEl   = document.getElementById('status');
+
+  let compiledBuffer = null;
+
+  /* ── Cargar imagen ─────────────────────────────────────── */
+  dropZone.addEventListener('click', () => imgInput.click());
+
+  dropZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropZone.style.borderColor = '#00bcd4';
+  });
+  dropZone.addEventListener('dragleave', () => {
+    dropZone.style.borderColor = '';
+  });
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.style.borderColor = '';
+    const file = e.dataTransfer.files[0];
+    if (file) loadFile(file);
+  });
+
+  imgInput.addEventListener('change', () => {
+    if (imgInput.files[0]) loadFile(imgInput.files[0]);
+  });
+
+  function loadFile(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      previewImg.src = e.target.result;
+      previewWrap.style.display = 'block';
+      btnCompile.disabled = false;
+      statusEl.className = 'status';
+      statusEl.textContent = 'Imagen lista. Presioná "Compilar marcador".';
+      compiledBuffer = null;
+      btnDl.style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  /* ── Compilar ──────────────────────────────────────────── */
+  btnCompile.addEventListener('click', async () => {
+    if (!previewImg.src || previewImg.src === window.location.href) return;
+
+    btnCompile.disabled = true;
+    progressWrap.style.display = 'block';
+    progressBar.style.width = '0%';
+    statusEl.className = 'status';
+    statusEl.textContent = 'Compilando… puede tardar unos segundos.';
+
+    try {
+      await new Promise((resolve) => {
+        if (previewImg.complete) resolve();
+        else previewImg.onload = resolve;
+      });
+
+      const compiler = new Compiler();
+
+      await compiler.compileImageTargets([previewImg], (progress) => {
+        const pct = Math.round(progress * 100);
+        progressBar.style.width = pct + '%';
+        statusEl.textContent = 'Compilando… ' + pct + '%';
+      });
+
+      compiledBuffer = await compiler.exportData();
+
+      progressBar.style.width = '100%';
+      statusEl.className = 'status ok';
+      statusEl.textContent = '✅ Compilación exitosa. Descargá el archivo.';
+      btnDl.style.display = 'block';
+
+    } catch (err) {
+      statusEl.className = 'status err';
+      statusEl.textContent = '❌ Error: ' + (err.message || err);
+      btnCompile.disabled = false;
+    }
+  });
+
+  /* ── Descargar ─────────────────────────────────────────── */
+  btnDl.addEventListener('click', () => {
+    if (!compiledBuffer) return;
+    const blob = new Blob([compiledBuffer]);
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url; a.download = 'pagina-05.mind';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Imprimir marcador — Colorín Cobra Vida</title>
+  <style>
+    @media screen {
+      body {
+        font-family: system-ui, sans-serif;
+        background: #1a1a2e; color: #fff;
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        min-height: 100vh; padding: 24px;
+        gap: 16px;
+      }
+      .card {
+        background: #16213e; border-radius: 16px;
+        padding: 24px; max-width: 640px; width: 100%;
+        text-align: center;
+      }
+      h1 { font-size: 20px; margin-bottom: 8px; }
+      p  { color: rgba(255,255,255,0.7); font-size: 14px; line-height: 1.6; margin-bottom: 16px; }
+      .btn {
+        display: inline-block; padding: 12px 28px;
+        background: linear-gradient(135deg, #00bcd4, #0288d1);
+        color: #fff; font-weight: 700; font-size: 15px;
+        border: none; border-radius: 10px; cursor: pointer;
+        text-decoration: none;
+      }
+      .marker-preview {
+        margin-top: 16px; max-width: 400px; width: 100%;
+        border-radius: 8px; border: 2px solid rgba(0,188,212,0.4);
+      }
+      .note {
+        font-size: 12px; color: rgba(255,255,255,0.5);
+        margin-top: 12px; line-height: 1.5;
+      }
+    }
+
+    @media print {
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { background: white; }
+      .no-print { display: none !important; }
+      .print-page {
+        width: 210mm; height: 297mm;
+        display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        padding: 15mm;
+      }
+      .print-title {
+        font-size: 11pt; color: #333; margin-bottom: 6mm;
+        text-align: center; font-family: system-ui, sans-serif;
+      }
+      .print-img {
+        width: 180mm; /* A4 ancho con márgenes */
+        height: auto;
+        display: block;
+      }
+      .print-note {
+        margin-top: 4mm;
+        font-size: 9pt; color: #666;
+        text-align: center; font-family: system-ui, sans-serif;
+        line-height: 1.4;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Vista en pantalla -->
+  <div class="card no-print">
+    <h1>🖨️ Imprimir marcador de prueba</h1>
+    <p>
+      Imprimí esta página en una hoja A4 y usala para probar
+      el reconocimiento de imagen con el celular.<br/>
+      La imagen debe quedar nítida — usá la mejor calidad de impresión disponible.
+    </p>
+    <button class="btn" onclick="window.print()">Imprimir ahora</button>
+    <br/>
+    <img class="marker-preview" src="/assets/markers/pagina-05.jpg" alt="Vista previa del marcador" />
+    <p class="note">
+      Esta es la imagen que MindAR va a reconocer.<br/>
+      Imprimila en color, sin recortar ni escalar — a tamaño completo en A4.
+    </p>
+  </div>
+
+  <!-- Contenido de impresión -->
+  <div class="print-page">
+    <p class="print-title">Colorín Cobra Vida — Página 5 · Marcador de prueba</p>
+    <img class="print-img" src="/assets/markers/pagina-05.jpg" alt="Página 5 del cuento" />
+    <p class="print-note">
+      Apuntá la cámara de tu celular hacia esta imagen para activar la experiencia AR.<br/>
+      Mantené la hoja plana y bien iluminada. Distancia recomendada: 20–50 cm.
+    </p>
+  </div>
+
+</body>
+</html>

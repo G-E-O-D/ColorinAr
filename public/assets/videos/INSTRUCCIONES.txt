@@ -1,0 +1,8 @@
+Colocar aquí el video generado por IA:
+
+  pagina-05.mp4
+
+Dimensiones recomendadas: 1181 × 827 px (misma relación de aspecto que el marcador).
+El video se superpondrá exactamente sobre la ilustración reconocida.
+
+Este directorio es ignorado por git (ver .gitignore).
