@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { VideoOverlay } from '../ar/VideoOverlay';
+import { CharacterOverlay } from '../ar/CharacterOverlay';
+import { FlowOverlay } from '../ar/FlowOverlay';
 
 /** Relación de aspecto del marcador: 1181 × 827 */
 const MARKER_HEIGHT = 827 / 1181;
@@ -8,11 +10,12 @@ export class SimulationMode {
   private renderer: THREE.WebGLRenderer | null = null;
   private scene: THREE.Scene | null = null;
   private camera: THREE.PerspectiveCamera | null = null;
-  private overlay: VideoOverlay | null = null;
+  private overlay: VideoOverlay | CharacterOverlay | FlowOverlay | null = null;
+  private muted = true;
   private animFrameId: number | null = null;
   private running = false;
 
-  constructor(private container: HTMLElement) {}
+  constructor(private container: HTMLElement, private characterMode = false) {}
 
   start(): void {
     if (this.running) return;
@@ -41,7 +44,8 @@ export class SimulationMode {
     });
 
     // Overlay de video centrado sobre la ilustración
-    this.overlay = new VideoOverlay();
+    this.overlay = this.characterMode ? (new URLSearchParams(location.search).get('modo') === 'flow' ? new FlowOverlay() : new CharacterOverlay()) : new VideoOverlay();
+    this.overlay.setMuted(this.muted);
     this.scene.add(this.overlay.getGroup());
     this.overlay.resume();
 
@@ -79,12 +83,23 @@ export class SimulationMode {
       this.camera.position.z = (0.5 / Math.tan(halfFovH)) * 1.08;
     }
 
-    this.camera.lookAt(0, 0, 0);
+    if (this.characterMode) {
+      this.camera.position.z *= 1.2;
+      this.camera.position.y = -this.camera.position.z * .78;
+      this.camera.lookAt(0, 0, .18);
+    } else {
+      this.camera.lookAt(0, 0, 0);
+    }
     this.camera.updateProjectionMatrix();
   };
 
   setMuted(muted: boolean): void {
+    this.muted = muted;
     this.overlay?.setMuted(muted);
+  }
+
+  replayGreeting(): void {
+    if (this.overlay instanceof CharacterOverlay || this.overlay instanceof FlowOverlay) this.overlay.replay();
   }
 
   stop(): void {

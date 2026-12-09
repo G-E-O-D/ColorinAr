@@ -12,7 +12,8 @@ class App {
   private state: AppState = 'splash';
   private ar: ARExperience | null = null;
   private sim: SimulationMode | null = null;
-  private soundEnabled = false;
+  private readonly characterMode = ['3d','flow'].includes(new URLSearchParams(location.search).get('modo') ?? '');
+  private soundEnabled = this.characterMode;
 
   private screens: Record<string, HTMLElement> = {};
   private scanIndicator!: HTMLElement;
@@ -24,6 +25,9 @@ class App {
   init(): void {
     this.cacheElements();
     this.bindEvents();
+    document.querySelectorAll<HTMLElement>('.only-3d').forEach(el => { el.hidden = !this.characterMode; });
+    const modeLink = document.getElementById('btn-mode') as HTMLAnchorElement | null;
+    if (modeLink && this.characterMode) { modeLink.href = '/'; modeLink.textContent = 'Volver a la experiencia de video'; }
     this.updateSoundButton();
     this.setState('splash');
   }
@@ -49,6 +53,8 @@ class App {
     this.on('btn-exit-ar',  () => this.stopAR());
     this.on('btn-exit-sim', () => this.stopSimulation());
     this.on('btn-error-back', () => this.setState('splash'));
+    this.on('btn-greet-ar', () => this.replayGreeting());
+    this.on('btn-greet-sim', () => this.replayGreeting());
     this.soundBtns.forEach((btn) => btn.addEventListener('click', () => this.toggleSound()));
   }
 
@@ -130,11 +136,11 @@ class App {
           this.foundBadge.classList.add('hidden');
         },
         onError: (err) => this.showError(err.message),
-      });
+      }, this.characterMode);
 
       this.ar.setMuted(!this.soundEnabled);
-      await this.ar.start();
       this.setState('ar');
+      await this.ar.start();
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       if (msg.toLowerCase().includes('permission') || msg.toLowerCase().includes('denied')) {
@@ -166,7 +172,7 @@ class App {
 
     this.setState('simulation');
     const container = document.getElementById('sim-container')!;
-    this.sim = new SimulationMode(container);
+    this.sim = new SimulationMode(container, this.characterMode);
     this.sim.setMuted(!this.soundEnabled);
     this.sim.start();
   }
@@ -188,6 +194,12 @@ class App {
     setTimeout(() => {
       if (this.state === 'ar') this.foundBadge.classList.add('hidden');
     }, 2500);
+  }
+
+  private replayGreeting(): void {
+    if (!this.soundEnabled) { this.toggleSound(); return; }
+    this.ar?.replayGreeting();
+    this.sim?.replayGreeting();
   }
 
   private toggleSound(): void {

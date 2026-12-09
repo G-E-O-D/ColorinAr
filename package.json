@@ -11,7 +11,7 @@
   },
   "devDependencies": {
     "@types/three": "^0.187.0",
-    "@vitejs/plugin-basic-ssl": "^2.3.0",
+    "@vitejs/plugin-basic-ssl": "1.1.0",
     "typescript": "^5.3.3",
     "vite": "^5.0.10",
     "vite-plugin-mkcert": "^2.1.0"

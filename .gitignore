@@ -5,3 +5,14 @@ dist/
 
 # Certificados SSL locales
 public/cert/
+
+# Entorno local y respaldos
+.venv/
+.backup*/
+backups/
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.log

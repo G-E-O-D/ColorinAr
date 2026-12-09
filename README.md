@@ -249,3 +249,13 @@ ColorinAr/
 - Los archivos originales de ColorinPoC **no fueron modificados**.
 - Las imágenes copiadas en `public/assets/markers/` son copias de solo lectura.
 - El proyecto ColorinAr es independiente de Colorin Web y ColorinPoC.
+
+
+## POC 02 — Personaje 3D experimental
+
+Abrir `/?modo=3d` o Probar personaje 3D. La ruta normal conserva el video.
+Modelo geométrico provisional, no modelo personalizado de calidad comercial.
+Voz del navegador (puede variar y requerir tocar 👋); boca aproximada, sin visemas.
+Primero probar sin cámara. Para AR real, generar el marcador pagina-05.mind con la herramienta existente y usar HTTPS.
+Verificar aparición, saludo, repetición, sonido, seguimiento, salida y conservación del modo video.
+Pendiente: build y pruebas físicas, GLB fiel al personaje, voz grabada, lip sync por fonemas.

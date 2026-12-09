@@ -1,5 +1,7 @@
 import { MindARThree } from 'mind-ar/dist/mindar-image-three.prod.js';
 import { VideoOverlay } from './VideoOverlay';
+import { CharacterOverlay } from './CharacterOverlay';
+import { FlowOverlay } from './FlowOverlay';
 
 export interface ARCallbacks {
   onTargetFound: () => void;
@@ -9,12 +11,14 @@ export interface ARCallbacks {
 
 export class ARExperience {
   private mindar: MindARThree | null = null;
-  private overlay: VideoOverlay | null = null;
+  private overlay: VideoOverlay | CharacterOverlay | FlowOverlay | null = null;
+  private muted = true;
   private running = false;
 
   constructor(
     private container: HTMLElement,
-    private callbacks: ARCallbacks
+    private callbacks: ARCallbacks,
+    private characterMode = false
   ) {}
 
   async start(): Promise<void> {
@@ -35,7 +39,8 @@ export class ARExperience {
 
     const { renderer, scene, camera } = this.mindar;
 
-    this.overlay = new VideoOverlay();
+    this.overlay = this.characterMode ? (new URLSearchParams(location.search).get('modo') === 'flow' ? new FlowOverlay() : new CharacterOverlay()) : new VideoOverlay();
+    this.overlay.setMuted(this.muted);
     const anchor = this.mindar.addAnchor(0);
     anchor.group.add(this.overlay.getGroup());
 
@@ -50,7 +55,9 @@ export class ARExperience {
     };
 
     renderer.setAnimationLoop(() => {
-      this.overlay?.update();
+      if(this.overlay instanceof FlowOverlay)
+    this.overlay.update(camera);
+  else this.overlay?.update();
       renderer.render(scene, camera);
     });
 
@@ -64,11 +71,17 @@ export class ARExperience {
   }
 
   setMuted(muted: boolean): void {
+    this.muted = muted;
     this.overlay?.setMuted(muted);
+  }
+
+  replayGreeting(): void {
+    if (this.overlay instanceof CharacterOverlay || this.overlay instanceof FlowOverlay) this.overlay.replay();
   }
 
   stop(): void {
     if (this.mindar) {
+      this.mindar.renderer.setAnimationLoop(null);
       try { this.mindar.stop(); } catch { /* ignore */ }
       this.mindar = null;
     }

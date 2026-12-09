@@ -8,6 +8,7 @@
   <title>Colorín Cobra Vida</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/src/style.css" />
+  <style>[hidden].only-3d { display: none !important; }</style>
 </head>
 <body>
 
@@ -50,6 +51,9 @@
         <button id="btn-simulate" class="btn-secondary">
           Ver demo sin cámara
         </button>
+        <a href="/?modo=flow" class="btn-secondary" style="text-align:center;text-decoration:none;">✨ Probar Benja animado</a>
+        <a id="btn-mode" href="/?modo=3d" class="btn-secondary" style="text-align:center;text-decoration:none;">✨ Probar personaje 3D</a>
+        <p class="only-3d" hidden style="text-align:center;font-size:.9rem;">Experiencia de prueba · ¡Bienvenido a esta aventura!</p>
       </div>
 
     </div>
@@ -84,6 +88,7 @@
       <div id="found-badge" class="found-badge hidden">✨ ¡Lo encontré!</div>
       <div class="ar-controls">
         <button class="btn-sound ctrl-btn" aria-label="Sonido">🔇</button>
+        <button id="btn-greet-ar" class="ctrl-btn only-3d" hidden aria-label="Repetir saludo" title="Repetir saludo">👋</button>
         <button id="btn-exit-ar" class="ctrl-btn ctrl-exit" aria-label="Salir">✕</button>
       </div>
     </div>
@@ -95,6 +100,7 @@
     <div id="sim-container"></div>
     <div class="ar-controls">
       <button class="btn-sound ctrl-btn" aria-label="Sonido">🔇</button>
+      <button id="btn-greet-sim" class="ctrl-btn only-3d" hidden aria-label="Repetir saludo" title="Repetir saludo">👋</button>
       <button id="btn-exit-sim" class="ctrl-btn ctrl-exit" aria-label="Salir">✕</button>
     </div>
   </div>
