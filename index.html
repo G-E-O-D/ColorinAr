@@ -5,55 +5,113 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>Colorín Cobra Vida</title>
+  <title>ColorinAR — La magia de tus cuentos cobra vida</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/src/style.css" />
   <style>[hidden].only-3d { display: none !important; }</style>
 </head>
 <body>
 
+  <!-- ESTRELLAS DE FONDO -->
+  <div class="stars" aria-hidden="true">
+    <div class="star-layer s-sm"></div>
+    <div class="star-layer s-md"></div>
+    <div class="star-layer s-lg"></div>
+  </div>
+
   <!-- PANTALLA INICIAL (SPLASH) -->
   <div id="splash-screen" class="screen active">
-    <div class="splash-bg"></div>
+    <div class="splash-glow" aria-hidden="true"></div>
+
     <div class="splash-content">
 
+      <!-- Logo -->
       <div class="brand-logo">
-        <div class="brand-icon-wrap">
-          <span class="brand-icon">🎨</span>
-          <span class="brand-sparkle s1">✨</span>
-          <span class="brand-sparkle s2">⭐</span>
-          <span class="brand-sparkle s3">✨</span>
+        <div class="brand-emblem" aria-hidden="true">
+          <svg class="book-svg" viewBox="0 0 120 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="gBook" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#c084fc"/>
+                <stop offset="100%" stop-color="#7c3aed"/>
+              </linearGradient>
+              <linearGradient id="gPage" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f5f0ff"/>
+                <stop offset="100%" stop-color="#ddd6fe"/>
+              </linearGradient>
+              <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fde68a"/>
+                <stop offset="100%" stop-color="#f59e0b"/>
+              </linearGradient>
+            </defs>
+            <!-- Libro base -->
+            <rect x="10" y="20" width="45" height="58" rx="4" fill="url(#gBook)" />
+            <rect x="55" y="20" width="45" height="58" rx="4" fill="url(#gBook)" />
+            <!-- Páginas -->
+            <rect x="13" y="23" width="39" height="52" rx="2" fill="url(#gPage)" opacity=".9"/>
+            <rect x="58" y="23" width="39" height="52" rx="2" fill="url(#gPage)" opacity=".9"/>
+            <!-- Lomo -->
+            <rect x="52" y="18" width="8" height="62" rx="3" fill="#4c1d95"/>
+            <!-- Líneas de texto -->
+            <line x1="20" y1="34" x2="48" y2="34" stroke="#a78bfa" stroke-width="2" stroke-linecap="round"/>
+            <line x1="20" y1="41" x2="45" y2="41" stroke="#a78bfa" stroke-width="2" stroke-linecap="round"/>
+            <line x1="20" y1="48" x2="48" y2="48" stroke="#a78bfa" stroke-width="2" stroke-linecap="round"/>
+            <line x1="62" y1="34" x2="90" y2="34" stroke="#a78bfa" stroke-width="2" stroke-linecap="round"/>
+            <line x1="62" y1="41" x2="88" y2="41" stroke="#a78bfa" stroke-width="2" stroke-linecap="round"/>
+            <line x1="62" y1="48" x2="90" y2="48" stroke="#a78bfa" stroke-width="2" stroke-linecap="round"/>
+            <!-- Estrellas doradas -->
+            <g fill="url(#gGold)">
+              <polygon class="star-spin" points="60,2 62.4,8.2 69,8.2 63.8,12.2 65.9,18.5 60,14.5 54.1,18.5 56.2,12.2 51,8.2 57.6,8.2" />
+            </g>
+            <!-- Destellos -->
+            <circle cx="25" cy="62" r="3" fill="#fde68a" opacity=".8" class="twinkle-a"/>
+            <circle cx="90" cy="30" r="2" fill="#fde68a" opacity=".6" class="twinkle-b"/>
+            <circle cx="85" cy="65" r="2.5" fill="#c084fc" opacity=".7" class="twinkle-c"/>
+          </svg>
         </div>
-        <h1 class="brand-title">Colorín<br /><span class="brand-cobra">Cobra Vida</span></h1>
+
+        <div class="brand-name">
+          <span class="brand-coloring">Colorin</span><span class="brand-ar">AR</span>
+        </div>
       </div>
 
-      <p class="splash-tagline">¡Tu cuento está a punto de cobrar vida!</p>
+      <p class="splash-tagline">La magia de tus cuentos<br /><strong>cobra vida</strong></p>
 
-      <div class="splash-instructions">
-        <div class="instruction-item">
-          <span class="instruction-icon">📖</span>
-          <p>Abrí tu cuento en la página que querés ver</p>
+      <!-- Tutorial 3 pasos -->
+      <div class="how-it-works">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-icon">📖</div>
+          <p>Abrí tu cuento</p>
         </div>
-        <div class="instruction-item">
-          <span class="instruction-icon">📱</span>
-          <p>Apuntá tu cámara hacia la página</p>
+        <div class="step-arrow">›</div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-icon">📱</div>
+          <p>Apuntá con la cámara</p>
         </div>
-        <div class="instruction-item">
-          <span class="instruction-icon">✨</span>
-          <p>¡Mirá cómo cobra vida!</p>
+        <div class="step-arrow">›</div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-icon">✨</div>
+          <p>¡Descubrí la magia!</p>
         </div>
       </div>
 
       <div class="splash-actions">
         <button id="btn-activate" class="btn-primary">
-          <span class="btn-icon">📷</span> Activar cámara
+          <span class="btn-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>
+          </span>
+          Activar la magia
         </button>
-        <button id="btn-simulate" class="btn-secondary">
-          Ver demo sin cámara
-        </button>
-        <a href="/?modo=flow" class="btn-secondary" style="text-align:center;text-decoration:none;">✨ Probar Benja animado</a>
-        <a id="btn-mode" href="/?modo=3d" class="btn-secondary" style="text-align:center;text-decoration:none;">✨ Probar personaje 3D</a>
-        <p class="only-3d" hidden style="text-align:center;font-size:.9rem;">Experiencia de prueba · ¡Bienvenido a esta aventura!</p>
+        <button id="btn-simulate" class="btn-ghost">Ver demo sin cámara</button>
+        <div class="dev-links only-3d" hidden>
+          <a href="/?modo=flow" class="btn-ghost" style="text-decoration:none;text-align:center;">✨ Benja animado (Flow)</a>
+          <a id="btn-mode" href="/?modo=3d" class="btn-ghost" style="text-decoration:none;text-align:center;">✨ Personaje 3D</a>
+        </div>
       </div>
 
     </div>
@@ -62,12 +120,14 @@
   <!-- PANTALLA: PERMISO DENEGADO -->
   <div id="denied-screen" class="screen">
     <div class="center-content">
-      <span class="big-icon">📷</span>
+      <div class="status-icon status-warn">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><line x1="12" y1="8" x2="12" y2="13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.5" r="1" fill="currentColor"/></svg>
+      </div>
       <h2>Cámara no disponible</h2>
-      <p>Para usar Colorín Cobra Vida necesitás permitir el acceso a tu cámara.</p>
+      <p>Para usar ColorinAR necesitás permitir el acceso a tu cámara.</p>
       <p class="hint">Revisá los permisos en la configuración de tu navegador y recargá la página.</p>
-      <button id="btn-retry" class="btn-primary">Volver a intentar</button>
-      <button id="btn-simulate-from-denied" class="btn-secondary">Ver demo sin cámara</button>
+      <button id="btn-retry" class="btn-primary">Intentar de nuevo</button>
+      <button id="btn-simulate-from-denied" class="btn-ghost">Ver demo sin cámara</button>
     </div>
   </div>
 
@@ -75,20 +135,23 @@
   <div id="ar-screen" class="screen">
     <div id="mindar-container"></div>
     <div id="ar-ui" class="ar-ui">
+
       <div id="scan-indicator" class="scan-indicator">
-        <div class="scan-corners">
+        <div class="scan-label">Buscando la página…</div>
+        <div id="scan-corners" class="scan-corners">
           <span class="corner tl"></span>
           <span class="corner tr"></span>
           <span class="corner bl"></span>
           <span class="corner br"></span>
+          <div class="scan-line"></div>
         </div>
-        <p class="scan-text">Apuntá hacia la página de tu cuento</p>
-        <div class="scan-pulse"></div>
       </div>
-      <div id="found-badge" class="found-badge hidden">✨ ¡Lo encontré!</div>
+
+      <div id="found-badge" class="found-badge hidden">✨ ¡Encontrado!</div>
+
       <div class="ar-controls">
         <button class="btn-sound ctrl-btn" aria-label="Sonido">🔇</button>
-        <button id="btn-greet-ar" class="ctrl-btn only-3d" hidden aria-label="Repetir saludo" title="Repetir saludo">👋</button>
+        <button id="btn-greet-ar" class="ctrl-btn only-3d" hidden aria-label="Repetir" title="Repetir">↺</button>
         <button id="btn-exit-ar" class="ctrl-btn ctrl-exit" aria-label="Salir">✕</button>
       </div>
     </div>
@@ -96,11 +159,11 @@
 
   <!-- PANTALLA SIMULACION -->
   <div id="sim-screen" class="screen">
-    <div class="sim-banner">🖥️ MODO SIMULACIÓN — Sin cámara real</div>
+    <div class="sim-banner">MODO DEMO — Sin cámara real</div>
     <div id="sim-container"></div>
     <div class="ar-controls">
       <button class="btn-sound ctrl-btn" aria-label="Sonido">🔇</button>
-      <button id="btn-greet-sim" class="ctrl-btn only-3d" hidden aria-label="Repetir saludo" title="Repetir saludo">👋</button>
+      <button id="btn-greet-sim" class="ctrl-btn only-3d" hidden aria-label="Repetir" title="Repetir">↺</button>
       <button id="btn-exit-sim" class="ctrl-btn ctrl-exit" aria-label="Salir">✕</button>
     </div>
   </div>
@@ -108,7 +171,9 @@
   <!-- PANTALLA ERROR -->
   <div id="error-screen" class="screen">
     <div class="center-content">
-      <span class="big-icon">⚠️</span>
+      <div class="status-icon status-err">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><line x1="8" y1="8" x2="16" y2="16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="16" y1="8" x2="8" y2="16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
       <h2>Algo salió mal</h2>
       <p id="error-message">Error desconocido.</p>
       <button id="btn-error-back" class="btn-primary">Volver al inicio</button>
@@ -118,7 +183,10 @@
   <!-- PANTALLA CARGANDO -->
   <div id="loading-screen" class="screen">
     <div class="center-content">
-      <div class="loader-ring"></div>
+      <div class="magic-loader" aria-hidden="true">
+        <div class="magic-ring"></div>
+        <div class="magic-star">✦</div>
+      </div>
       <p id="loading-text" class="loading-text">Iniciando cámara…</p>
     </div>
   </div>

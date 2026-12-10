@@ -4,6 +4,7 @@ import '@fontsource/nunito/700.css';
 import '@fontsource/nunito/800.css';
 import '@fontsource/nunito/900.css';
 import { ARExperience } from './ar/ARExperience';
+import { ImmersivePlayer } from './ar/ImmersivePlayer';
 import { SimulationMode } from './simulation/SimulationMode';
 import { getClient, ClientConfig } from './clients/index';
 
@@ -12,6 +13,7 @@ type AppState = 'splash' | 'loading' | 'denied' | 'ar' | 'simulation' | 'error';
 class App {
   private state: AppState = 'splash';
   private ar: ARExperience | null = null;
+  private immersivePlayer: ImmersivePlayer | null = null;
   private sim: SimulationMode | null = null;
   private readonly params = new URLSearchParams(location.search);
   private readonly characterMode = ['3d','flow'].includes(this.params.get('modo') ?? '');
@@ -23,6 +25,7 @@ class App {
 
   private screens: Record<string, HTMLElement> = {};
   private scanIndicator!: HTMLElement;
+  private scanCorners!: HTMLElement;
   private foundBadge!: HTMLElement;
   private loadingText!: HTMLElement;
   private errorMsg!: HTMLElement;
@@ -31,6 +34,7 @@ class App {
   init(): void {
     this.cacheElements();
     this.bindEvents();
+    this.applyScanFrame();
     document.querySelectorAll<HTMLElement>('.only-3d').forEach(el => { el.hidden = !this.characterMode; });
     const modeLink = document.getElementById('btn-mode') as HTMLAnchorElement | null;
     if (modeLink && this.characterMode) { modeLink.href = '/'; modeLink.textContent = 'Volver a la experiencia de video'; }
@@ -45,10 +49,21 @@ class App {
       if (el) this.screens[id] = el;
     });
     this.scanIndicator = document.getElementById('scan-indicator')!;
+    this.scanCorners   = document.getElementById('scan-corners')!;
     this.foundBadge    = document.getElementById('found-badge')!;
     this.loadingText   = document.getElementById('loading-text')!;
     this.errorMsg      = document.getElementById('error-message')!;
     this.soundBtns     = [...document.querySelectorAll<HTMLButtonElement>('.btn-sound')];
+  }
+
+  /** Adapts the scan frame aspect ratio to the book's printed marker. */
+  private applyScanFrame(): void {
+    const aspect = this.clientConfig?.markerAspect;
+    if (aspect && this.scanCorners) {
+      const [w, h] = aspect;
+      this.scanCorners.style.setProperty('--scan-w', String(w));
+      this.scanCorners.style.setProperty('--scan-h', String(h));
+    }
   }
 
   private bindEvents(): void {
@@ -68,14 +83,11 @@ class App {
     document.getElementById(id)?.addEventListener('click', fn);
   }
 
-  /** Verifica soporte WebGL. Devuelve false si el navegador no lo soporta. */
   private checkWebGL(): boolean {
     try {
       const canvas = document.createElement('canvas');
       return !!(canvas.getContext('webgl2') || canvas.getContext('webgl'));
-    } catch {
-      return false;
-    }
+    } catch { return false; }
   }
 
   private setState(newState: AppState): void {
@@ -132,15 +144,33 @@ class App {
     this.setLoadingText('Cargando experiencia AR…');
 
     try {
-      const container = document.getElementById('mindar-container')!;
-      this.ar = new ARExperience(container, {
-        onTargetFound: () => {
-          this.showScanning(false);
-          this.showFoundBadge();
-        },
-        onTargetLost: () => {
+      const isImmersive = this.clientConfig?.playbackMode === 'immersive';
+
+      if (isImmersive) {
+        this.immersivePlayer = new ImmersivePlayer();
+        this.immersivePlayer.setMuted(!this.soundEnabled);
+        this.immersivePlayer.onClose = () => {
           this.showScanning(true);
           this.foundBadge.classList.add('hidden');
+        };
+      }
+
+      const container = document.getElementById('mindar-container')!;
+      this.ar = new ARExperience(container, {
+        onTargetFound: (idx) => {
+          if (isImmersive && this.clientConfig) {
+            const src = this.clientConfig.targets[idx]?.videoSrc;
+            if (src) this.immersivePlayer?.show(src);
+          } else {
+            this.showScanning(false);
+            this.showFoundBadge();
+          }
+        },
+        onTargetLost: () => {
+          if (!isImmersive) {
+            this.showScanning(true);
+            this.foundBadge.classList.add('hidden');
+          }
         },
         onError: (err) => this.showError(err.message),
       }, this.characterMode, this.clientConfig);
@@ -159,6 +189,8 @@ class App {
   }
 
   private stopAR(): void {
+    this.immersivePlayer?.dispose();
+    this.immersivePlayer = null;
     this.ar?.stop();
     this.ar = null;
     const c = document.getElementById('mindar-container');
@@ -176,7 +208,6 @@ class App {
       );
       return;
     }
-
     this.setState('simulation');
     const container = document.getElementById('sim-container')!;
     this.sim = new SimulationMode(container, this.characterMode);
@@ -213,16 +244,14 @@ class App {
     this.soundEnabled = !this.soundEnabled;
     this.updateSoundButton();
     this.ar?.setMuted(!this.soundEnabled);
+    this.immersivePlayer?.setMuted(!this.soundEnabled);
     this.sim?.setMuted(!this.soundEnabled);
   }
 
   private updateSoundButton(): void {
     const icon  = this.soundEnabled ? '🔊' : '🔇';
     const title = this.soundEnabled ? 'Silenciar' : 'Activar sonido';
-    this.soundBtns.forEach((btn) => {
-      btn.textContent = icon;
-      btn.title = title;
-    });
+    this.soundBtns.forEach((btn) => { btn.textContent = icon; btn.title = title; });
   }
 
   private setLoadingText(text: string): void {
@@ -241,13 +270,8 @@ class App {
     try {
       const res = await fetch(mindFile, { method: 'HEAD' });
       return res.ok;
-    } catch {
-      return false;
-    }
+    } catch { return false; }
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  const app = new App();
-  app.init();
-});
+document.addEventListener('DOMContentLoaded', () => { new App().init(); });

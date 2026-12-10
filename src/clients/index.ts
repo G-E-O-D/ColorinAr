@@ -1,7 +1,8 @@
+export type PlaybackMode = 'ar' | 'immersive';
+export type BookOrientation = 'portrait' | 'landscape';
+
 export interface TargetConfig {
   videoSrc: string;
-  videoW?: number;
-  videoH?: number;
 }
 
 export interface ClientConfig {
@@ -9,6 +10,10 @@ export interface ClientConfig {
   name: string;
   mindFile: string;
   targets: TargetConfig[];
+  playbackMode?: PlaybackMode;
+  orientation?: BookOrientation;
+  /** Relación de aspecto del marcador impreso [ancho, alto] en mm */
+  markerAspect?: [number, number];
 }
 
 const clients: Record<string, ClientConfig> = {
@@ -17,8 +22,11 @@ const clients: Record<string, ClientConfig> = {
     name: 'Colorín Cobra Vida',
     mindFile: '/assets/markers/pagina-05.mind',
     targets: [
-      { videoSrc: '/assets/videos/pagina-05.mp4', videoW: 1920, videoH: 1080 },
+      { videoSrc: '/assets/videos/pagina-05.mp4' },
     ],
+    playbackMode: 'ar',
+    orientation: 'landscape',
+    markerAspect: [1181, 827],
   },
   pragmi: {
     id: 'pragmi',
@@ -28,6 +36,9 @@ const clients: Record<string, ClientConfig> = {
       { videoSrc: '/assets/pragmi/videos/pagina-01.mp4' },
       { videoSrc: '/assets/pragmi/videos/pagina-03.mp4' },
     ],
+    playbackMode: 'immersive',
+    orientation: 'portrait',
+    markerAspect: [148, 210],
   },
 };
 
