@@ -5,6 +5,7 @@ import '@fontsource/nunito/800.css';
 import '@fontsource/nunito/900.css';
 import { ARExperience } from './ar/ARExperience';
 import { SimulationMode } from './simulation/SimulationMode';
+import { getClient, ClientConfig } from './clients/index';
 
 type AppState = 'splash' | 'loading' | 'denied' | 'ar' | 'simulation' | 'error';
 
@@ -12,7 +13,12 @@ class App {
   private state: AppState = 'splash';
   private ar: ARExperience | null = null;
   private sim: SimulationMode | null = null;
-  private readonly characterMode = ['3d','flow'].includes(new URLSearchParams(location.search).get('modo') ?? '');
+  private readonly params = new URLSearchParams(location.search);
+  private readonly characterMode = ['3d','flow'].includes(this.params.get('modo') ?? '');
+  private readonly clientConfig: ClientConfig | undefined = (() => {
+    const id = this.params.get('cliente');
+    return id ? getClient(id) : undefined;
+  })();
   private soundEnabled = this.characterMode;
 
   private screens: Record<string, HTMLElement> = {};
@@ -103,10 +109,11 @@ class App {
 
     const mindExists = await this.checkMindFile();
     if (!mindExists) {
+      const mindFile = this.clientConfig ? this.clientConfig.mindFile : '/assets/markers/pagina-05.mind';
       this.showError(
-        'El archivo de marcador (pagina-05.mind) no se encontró.<br>' +
+        `El archivo de marcador <code>${mindFile}</code> no se encontró.<br>` +
         'Abrí <strong>/tools/compile-marker.html</strong> para generarlo ' +
-        'y copialo a <code>public/assets/markers/</code>.'
+        'y copialo a la carpeta correspondiente.'
       );
       return;
     }
@@ -136,7 +143,7 @@ class App {
           this.foundBadge.classList.add('hidden');
         },
         onError: (err) => this.showError(err.message),
-      }, this.characterMode);
+      }, this.characterMode, this.clientConfig);
 
       this.ar.setMuted(!this.soundEnabled);
       this.setState('ar');
@@ -228,8 +235,11 @@ class App {
   }
 
   private async checkMindFile(): Promise<boolean> {
+    const mindFile = this.clientConfig
+      ? this.clientConfig.mindFile
+      : '/assets/markers/pagina-05.mind';
     try {
-      const res = await fetch('/assets/markers/pagina-05.mind', { method: 'HEAD' });
+      const res = await fetch(mindFile, { method: 'HEAD' });
       return res.ok;
     } catch {
       return false;

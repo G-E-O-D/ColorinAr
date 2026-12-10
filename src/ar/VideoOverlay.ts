@@ -1,22 +1,15 @@
 import * as THREE from 'three';
 
-const VIDEO_SRC = '/assets/videos/pagina-05.mp4';
-
-/**
- * Proporciones del video generado (1920x1080 = 16:9).
- * El plano usa estas proporciones para evitar deformación.
- * Si el video cambia de resolución, actualizar VIDEO_W y VIDEO_H.
- */
-const VIDEO_W = 1920;
-const VIDEO_H = 1080;
-const VIDEO_PLANE_HEIGHT = VIDEO_H / VIDEO_W; // 0.5625
-
 export class VideoOverlay {
   private readonly group: THREE.Group;
   private readonly video: HTMLVideoElement;
   private readonly texture: THREE.VideoTexture;
 
-  constructor() {
+  constructor(
+    private readonly videoSrc = '/assets/videos/pagina-05.mp4',
+    private readonly videoW = 1920,
+    private readonly videoH = 1080,
+  ) {
     this.group = new THREE.Group();
     this.group.visible = false;
 
@@ -24,8 +17,8 @@ export class VideoOverlay {
     this.texture = new THREE.VideoTexture(this.video);
     this.texture.colorSpace = THREE.SRGBColorSpace;
 
-    // Plano con la relación de aspecto nativa del video → sin deformación
-    const geo = new THREE.PlaneGeometry(1.0, VIDEO_PLANE_HEIGHT);
+    const aspectRatio = this.videoH / this.videoW;
+    const geo = new THREE.PlaneGeometry(1.0, aspectRatio);
     const mat = new THREE.MeshBasicMaterial({ map: this.texture, toneMapped: false });
     const mesh = new THREE.Mesh(geo, mat);
     mesh.position.set(0, 0, 0.002);
@@ -34,7 +27,7 @@ export class VideoOverlay {
 
   private buildVideoElement(): HTMLVideoElement {
     const v = document.createElement('video');
-    v.src = VIDEO_SRC;
+    v.src = this.videoSrc;
     v.loop = true;
     v.muted = true;
     v.playsInline = true;
@@ -45,8 +38,7 @@ export class VideoOverlay {
     document.body.appendChild(v);
 
     v.addEventListener('error', () => {
-      console.warn('[VideoOverlay] Video no encontrado:', VIDEO_SRC,
-        '— colocá pagina-05.mp4 en public/assets/videos/');
+      console.warn('[VideoOverlay] Video no encontrado:', this.videoSrc);
     });
 
     return v;

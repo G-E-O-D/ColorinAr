@@ -6,6 +6,12 @@ dist/
 # Certificados SSL locales
 public/cert/
 
+# Assets de video y marcadores compilados (binarios grandes, no van al repo)
+public/assets/videos/*.mp4
+public/assets/pragmi/videos/*.mp4
+public/assets/pragmi/markers/*.mind
+public/assets/markers/*.mind
+
 # Entorno local y respaldos
 .venv/
 .backup*/

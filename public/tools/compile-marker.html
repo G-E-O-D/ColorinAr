@@ -15,7 +15,7 @@
     }
     .card {
       background: #16213e; border-radius: 16px;
-      padding: 32px; max-width: 580px; width: 100%;
+      padding: 32px; max-width: 620px; width: 100%;
       box-shadow: 0 8px 40px rgba(0,0,0,0.5);
     }
     h1 { font-size: 22px; margin-bottom: 6px; }
@@ -36,8 +36,39 @@
     .file-hint { font-size: 13px; color: rgba(255,255,255,0.65); line-height: 1.4; }
     .file-hint strong { color: #fff; }
 
-    #preview-wrap { display: none; margin-top: 12px; }
-    #preview { max-width: 100%; border-radius: 8px; border: 1.5px solid rgba(255,255,255,0.1); }
+    .preview-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 10px; margin-top: 12px;
+    }
+    .preview-item {
+      border-radius: 8px; overflow: hidden;
+      border: 1.5px solid rgba(255,255,255,0.1);
+      position: relative;
+    }
+    .preview-item img { width: 100%; display: block; }
+    .preview-item .badge {
+      position: absolute; top: 4px; left: 4px;
+      background: #00bcd4; color: #000;
+      font-size: 11px; font-weight: 700;
+      padding: 1px 6px; border-radius: 4px;
+    }
+    .preview-item .remove-btn {
+      position: absolute; top: 4px; right: 4px;
+      background: rgba(255,80,80,0.85); color: #fff; border: none;
+      font-size: 14px; width: 22px; height: 22px;
+      border-radius: 50%; cursor: pointer; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      padding: 0;
+    }
+
+    input[type="text"] {
+      width: 100%; padding: 10px 14px;
+      background: rgba(255,255,255,0.08);
+      border: 1.5px solid rgba(0,188,212,0.4);
+      border-radius: 8px; color: #fff; font-size: 14px;
+    }
+    input[type="text"]::placeholder { color: rgba(255,255,255,0.35); }
+    input[type="text"]:focus { outline: none; border-color: #00bcd4; }
 
     button {
       display: block; width: 100%;
@@ -92,65 +123,71 @@
 <div class="card">
   <h1>🎯 Compilar marcador</h1>
   <p class="subtitle">
-    Esta herramienta compila la imagen de la ilustración en el formato
-    <strong>.mind</strong> que utiliza MindAR para el reconocimiento de imágenes.
-    Ejecutá este proceso una sola vez.
+    Compilá una o varias páginas del libro en un solo archivo <strong>.mind</strong>
+    para el reconocimiento de imágenes con MindAR.
+    El orden de las imágenes define el índice del target (target 0 = imagen 1, target 1 = imagen 2, etc.).
   </p>
 
-  <!-- PASO 1: seleccionar imagen -->
+  <!-- PASO 1: seleccionar imágenes -->
   <div class="step">
-    <label>1. Seleccioná la imagen de la página a compilar</label>
+    <label>1. Seleccioná las imágenes de las páginas (en orden)</label>
     <div class="file-input-wrap" id="drop-zone">
       <span class="file-icon">🖼️</span>
       <div class="file-hint">
-        <strong>Hacé clic o arrastrá la imagen aquí</strong><br />
-        Usá <code>maquetado-pagina-05.png</code> (carpeta <code>public/assets/markers/</code>)
+        <strong>Hacé clic o arrastrá las imágenes aquí</strong><br />
+        Podés seleccionar varias a la vez. El orden importa.
       </div>
-      <input type="file" id="img-input" accept="image/png,image/jpeg,image/jpg" />
+      <input type="file" id="img-input" accept="image/png,image/jpeg,image/jpg" multiple />
     </div>
-    <div id="preview-wrap">
-      <img id="preview" src="" alt="Vista previa de la ilustración" />
-    </div>
+    <div class="preview-grid" id="preview-grid"></div>
   </div>
 
-  <!-- PASO 2: compilar -->
+  <!-- PASO 2: nombre del archivo -->
   <div class="step">
-    <label>2. Compilar</label>
+    <label>2. Nombre del archivo de salida</label>
+    <input type="text" id="filename-input" placeholder="ej: pragmi  o  pagina-05" value="" />
+    <p style="font-size:12px;color:rgba(255,255,255,0.4);margin-top:4px;">Sin extensión — se agrega <code>.mind</code> automáticamente.</p>
+  </div>
+
+  <!-- PASO 3: compilar -->
+  <div class="step">
+    <label>3. Compilar</label>
     <button id="btn-compile" disabled>Compilar marcador</button>
     <div class="progress-wrap" id="progress-wrap">
       <div class="progress-bar" id="progress-bar"></div>
     </div>
-    <p class="status" id="status">Seleccioná una imagen para comenzar.</p>
+    <p class="status" id="status">Seleccioná al menos una imagen para comenzar.</p>
   </div>
 
-  <!-- PASO 3: descargar -->
-  <button id="btn-download">⬇️ Descargar pagina-05.mind</button>
+  <!-- PASO 4: descargar -->
+  <button id="btn-download">⬇️ Descargar .mind</button>
 
-  <div class="info-box">
-    <strong>¿Qué hacer con el archivo descargado?</strong><br />
-    Copiá <code>pagina-05.mind</code> a:<br />
-    <code>ColorinAr/public/assets/markers/pagina-05.mind</code><br /><br />
-    Luego ejecutá <code>npm run dev</code> o <code>npm run build</code>
-    para usar el marcador en la experiencia AR.
+  <div class="info-box" id="info-box">
+    <strong>¿Dónde colocar el archivo descargado?</strong><br />
+    Copiá el <code>.mind</code> a la carpeta de marcadores del cliente:<br />
+    <code>public/assets/&lt;cliente&gt;/markers/&lt;nombre&gt;.mind</code><br /><br />
+    Luego ejecutá <code>npm run dev</code> o <code>npm run build</code>.
   </div>
 </div>
 
 <script type="module">
   import { Compiler } from '/lib/mindar-image.prod.js';
 
-  const imgInput   = document.getElementById('img-input');
-  const dropZone   = document.getElementById('drop-zone');
-  const previewImg = document.getElementById('preview');
-  const previewWrap= document.getElementById('preview-wrap');
-  const btnCompile = document.getElementById('btn-compile');
-  const btnDl      = document.getElementById('btn-download');
-  const progressWrap=document.getElementById('progress-wrap');
-  const progressBar= document.getElementById('progress-bar');
-  const statusEl   = document.getElementById('status');
+  const imgInput    = document.getElementById('img-input');
+  const dropZone    = document.getElementById('drop-zone');
+  const previewGrid = document.getElementById('preview-grid');
+  const filenameInput = document.getElementById('filename-input');
+  const btnCompile  = document.getElementById('btn-compile');
+  const btnDl       = document.getElementById('btn-download');
+  const progressWrap= document.getElementById('progress-wrap');
+  const progressBar = document.getElementById('progress-bar');
+  const statusEl    = document.getElementById('status');
+  const infoBox     = document.getElementById('info-box');
 
+  let images = []; // { dataUrl, name, el: HTMLImageElement }
   let compiledBuffer = null;
 
-  /* ── Cargar imagen ─────────────────────────────────────── */
+  /* ── Cargar imágenes ───────────────────────────────────── */
   dropZone.addEventListener('click', () => imgInput.click());
 
   dropZone.addEventListener('dragover', (e) => {
@@ -163,47 +200,96 @@
   dropZone.addEventListener('drop', (e) => {
     e.preventDefault();
     dropZone.style.borderColor = '';
-    const file = e.dataTransfer.files[0];
-    if (file) loadFile(file);
+    addFiles(e.dataTransfer.files);
   });
 
   imgInput.addEventListener('change', () => {
-    if (imgInput.files[0]) loadFile(imgInput.files[0]);
+    addFiles(imgInput.files);
+    imgInput.value = '';
   });
 
-  function loadFile(file) {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      previewImg.src = e.target.result;
-      previewWrap.style.display = 'block';
-      btnCompile.disabled = false;
-      statusEl.className = 'status';
-      statusEl.textContent = 'Imagen lista. Presioná "Compilar marcador".';
+  function addFiles(fileList) {
+    for (const file of fileList) {
+      if (!file.type.startsWith('image/')) continue;
+      const reader = new FileReader();
+      reader.onload = (e) => addImage(e.target.result, file.name);
+      reader.readAsDataURL(file);
+    }
+  }
+
+  function addImage(dataUrl, name) {
+    const img = new Image();
+    img.src = dataUrl;
+    img.onload = () => {
+      const idx = images.length;
+      images.push({ dataUrl, name, el: img });
+      renderPreviews();
+      updateCompileButton();
       compiledBuffer = null;
       btnDl.style.display = 'none';
+      statusEl.className = 'status';
+      statusEl.textContent = `${images.length} imagen(es) lista(s). Presioná "Compilar marcador".`;
     };
-    reader.readAsDataURL(file);
+  }
+
+  function removeImage(idx) {
+    images.splice(idx, 1);
+    renderPreviews();
+    updateCompileButton();
+    compiledBuffer = null;
+    btnDl.style.display = 'none';
+    statusEl.className = 'status';
+    statusEl.textContent = images.length
+      ? `${images.length} imagen(es) lista(s). Presioná "Compilar marcador".`
+      : 'Seleccioná al menos una imagen para comenzar.';
+  }
+
+  function renderPreviews() {
+    previewGrid.innerHTML = '';
+    images.forEach((img, idx) => {
+      const item = document.createElement('div');
+      item.className = 'preview-item';
+
+      const badge = document.createElement('span');
+      badge.className = 'badge';
+      badge.textContent = `Target ${idx}`;
+
+      const removeBtn = document.createElement('button');
+      removeBtn.className = 'remove-btn';
+      removeBtn.textContent = '✕';
+      removeBtn.title = 'Quitar imagen';
+      removeBtn.addEventListener('click', (e) => { e.stopPropagation(); removeImage(idx); });
+
+      const image = document.createElement('img');
+      image.src = img.dataUrl;
+      image.alt = img.name;
+
+      item.appendChild(image);
+      item.appendChild(badge);
+      item.appendChild(removeBtn);
+      previewGrid.appendChild(item);
+    });
+  }
+
+  function updateCompileButton() {
+    btnCompile.disabled = images.length === 0;
   }
 
   /* ── Compilar ──────────────────────────────────────────── */
   btnCompile.addEventListener('click', async () => {
-    if (!previewImg.src || previewImg.src === window.location.href) return;
+    if (images.length === 0) return;
 
     btnCompile.disabled = true;
     progressWrap.style.display = 'block';
     progressBar.style.width = '0%';
     statusEl.className = 'status';
-    statusEl.textContent = 'Compilando… puede tardar unos segundos.';
+    statusEl.textContent = `Compilando ${images.length} imagen(es)… puede tardar.`;
 
     try {
-      await new Promise((resolve) => {
-        if (previewImg.complete) resolve();
-        else previewImg.onload = resolve;
-      });
-
+      const imgEls = images.map(i => i.el);
       const compiler = new Compiler();
 
-      await compiler.compileImageTargets([previewImg], (progress) => {
+      await compiler.compileImageTargets(imgEls, (progress) => {
         const pct = Math.round(progress * 100);
         progressBar.style.width = pct + '%';
         statusEl.textContent = 'Compilando… ' + pct + '%';
@@ -213,8 +299,18 @@
 
       progressBar.style.width = '100%';
       statusEl.className = 'status ok';
-      statusEl.textContent = '✅ Compilación exitosa. Descargá el archivo.';
+      statusEl.textContent = `✅ Compilación exitosa (${images.length} target(s)). Descargá el archivo.`;
       btnDl.style.display = 'block';
+
+      const filename = (filenameInput.value.trim() || 'marcador') + '.mind';
+      btnDl.textContent = `⬇️ Descargar ${filename}`;
+
+      infoBox.innerHTML = `
+        <strong>¿Dónde colocar el archivo?</strong><br />
+        Copiá <code>${filename}</code> a la carpeta de marcadores del cliente.<br /><br />
+        <strong>Mapeo de targets compilados:</strong><br />
+        ${images.map((img, i) => `Target ${i} → <code>${img.name}</code>`).join('<br />')}
+      `;
 
     } catch (err) {
       statusEl.className = 'status err';
@@ -226,10 +322,11 @@
   /* ── Descargar ─────────────────────────────────────────── */
   btnDl.addEventListener('click', () => {
     if (!compiledBuffer) return;
+    const filename = (filenameInput.value.trim() || 'marcador') + '.mind';
     const blob = new Blob([compiledBuffer]);
     const url  = URL.createObjectURL(blob);
     const a    = document.createElement('a');
-    a.href = url; a.download = 'pagina-05.mind';
+    a.href = url; a.download = filename;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

@@ -1,0 +1,14 @@
+Colocar aquí el marcador compilado para Pragmi:
+
+  pragmi.mind    (compilado con /tools/compile-marker.html, seleccionando
+                  pagina-01.jpg Y pagina-03.jpg juntas en ese orden)
+
+Imágenes fuente usadas para compilar:
+  pagina-01.jpg / pagina-01.png  (página 1 - Toc Toc Llega Pragmi)
+  pagina-03.jpg / pagina-03.png  (página 3 - El Cartel del Rombo Rojo)
+
+IMPORTANTE: el orden en que se seleccionan las imágenes define el índice del target:
+  - Imagen 1 seleccionada → target 0 → pagina-01.mp4
+  - Imagen 2 seleccionada → target 1 → pagina-03.mp4
+
+Este directorio es ignorado por git (ver .gitignore).

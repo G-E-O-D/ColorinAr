@@ -2,6 +2,7 @@ import { MindARThree } from 'mind-ar/dist/mindar-image-three.prod.js';
 import { VideoOverlay } from './VideoOverlay';
 import { CharacterOverlay } from './CharacterOverlay';
 import { FlowOverlay } from './FlowOverlay';
+import { ClientConfig } from '../clients/index';
 
 export interface ARCallbacks {
   onTargetFound: () => void;
@@ -11,23 +12,28 @@ export interface ARCallbacks {
 
 export class ARExperience {
   private mindar: MindARThree | null = null;
-  private overlay: VideoOverlay | CharacterOverlay | FlowOverlay | null = null;
+  private overlays: (VideoOverlay | CharacterOverlay | FlowOverlay)[] = [];
   private muted = true;
   private running = false;
 
   constructor(
     private container: HTMLElement,
     private callbacks: ARCallbacks,
-    private characterMode = false
+    private characterMode = false,
+    private clientConfig?: ClientConfig,
   ) {}
 
   async start(): Promise<void> {
     if (this.running) return;
 
+    const mindFile = this.clientConfig
+      ? this.clientConfig.mindFile
+      : '/assets/markers/pagina-05.mind';
+
     this.mindar = new MindARThree({
       container: this.container,
-      imageTargetSrc: '/assets/markers/pagina-05.mind',
-      maxTrack: 1,
+      imageTargetSrc: mindFile,
+      maxTrack: this.clientConfig ? this.clientConfig.targets.length : 1,
       uiLoading: 'no',
       uiScanning: 'no',
       uiError: 'no',
@@ -39,25 +45,44 @@ export class ARExperience {
 
     const { renderer, scene, camera } = this.mindar;
 
-    this.overlay = this.characterMode ? (new URLSearchParams(location.search).get('modo') === 'flow' ? new FlowOverlay() : new CharacterOverlay()) : new VideoOverlay();
-    this.overlay.setMuted(this.muted);
-    const anchor = this.mindar.addAnchor(0);
-    anchor.group.add(this.overlay.getGroup());
+    if (this.clientConfig) {
+      this.overlays = this.clientConfig.targets.map(t =>
+        new VideoOverlay(t.videoSrc, t.videoW, t.videoH),
+      );
 
-    anchor.onTargetFound = () => {
-      this.overlay?.resume();
-      this.callbacks.onTargetFound();
-    };
+      this.overlays.forEach((overlay, idx) => {
+        overlay.setMuted(this.muted);
+        const anchor = this.mindar!.addAnchor(idx);
+        anchor.group.add(overlay.getGroup());
+        anchor.onTargetFound = () => {
+          overlay.resume();
+          this.callbacks.onTargetFound();
+        };
+        anchor.onTargetLost = () => {
+          overlay.pause();
+          this.callbacks.onTargetLost();
+        };
+      });
+    } else {
+      const single = this.characterMode
+        ? (new URLSearchParams(location.search).get('modo') === 'flow'
+            ? new FlowOverlay()
+            : new CharacterOverlay())
+        : new VideoOverlay();
+      single.setMuted(this.muted);
+      this.overlays = [single];
 
-    anchor.onTargetLost = () => {
-      this.overlay?.pause();
-      this.callbacks.onTargetLost();
-    };
+      const anchor = this.mindar.addAnchor(0);
+      anchor.group.add(single.getGroup());
+      anchor.onTargetFound = () => { single.resume(); this.callbacks.onTargetFound(); };
+      anchor.onTargetLost  = () => { single.pause();  this.callbacks.onTargetLost();  };
+    }
 
     renderer.setAnimationLoop(() => {
-      if(this.overlay instanceof FlowOverlay)
-    this.overlay.update(camera);
-  else this.overlay?.update();
+      this.overlays.forEach(o => {
+        if (o instanceof FlowOverlay) o.update(camera);
+        else o.update();
+      });
       renderer.render(scene, camera);
     });
 
@@ -72,11 +97,13 @@ export class ARExperience {
 
   setMuted(muted: boolean): void {
     this.muted = muted;
-    this.overlay?.setMuted(muted);
+    this.overlays.forEach(o => o.setMuted(muted));
   }
 
   replayGreeting(): void {
-    if (this.overlay instanceof CharacterOverlay || this.overlay instanceof FlowOverlay) this.overlay.replay();
+    this.overlays.forEach(o => {
+      if (o instanceof CharacterOverlay || o instanceof FlowOverlay) o.replay();
+    });
   }
 
   stop(): void {
@@ -85,8 +112,8 @@ export class ARExperience {
       try { this.mindar.stop(); } catch { /* ignore */ }
       this.mindar = null;
     }
-    this.overlay?.dispose();
-    this.overlay = null;
+    this.overlays.forEach(o => o.dispose());
+    this.overlays = [];
     this.running = false;
   }
 

@@ -1,0 +1,9 @@
+Colocar aquí los videos generados por Flow para Pragmi:
+
+  pagina-01.mp4   (página 1 del libro)
+  pagina-03.mp4   (página 3 del libro)
+
+Dimensiones recomendadas: misma relación de aspecto que el marcador (retrato, ej: 1080×1527 px).
+El video se superpondrá exactamente sobre la ilustración reconocida.
+
+Este directorio es ignorado por git (ver .gitignore).
