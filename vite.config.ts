@@ -21,6 +21,7 @@ function threeCompatPlugin(): Plugin {
 }
 
 export default defineConfig({
+  base: '/cobravida/',
   plugins: [
     threeCompatPlugin(),
     basicSsl(),

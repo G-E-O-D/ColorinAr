@@ -2,6 +2,7 @@ import { MindARThree } from 'mind-ar/dist/mindar-image-three.prod.js';
 import { VideoOverlay } from './VideoOverlay';
 import { CharacterOverlay } from './CharacterOverlay';
 import { FlowOverlay } from './FlowOverlay';
+import { ElephantOverlay } from './ElephantOverlay';
 import { ClientConfig } from '../clients/index';
 
 export interface ARCallbacks {
@@ -12,10 +13,9 @@ export interface ARCallbacks {
 
 export class ARExperience {
   private mindar: MindARThree | null = null;
-  private overlays: (VideoOverlay | CharacterOverlay | FlowOverlay)[] = [];
+  private overlays: (VideoOverlay | CharacterOverlay | FlowOverlay | ElephantOverlay | null)[] = [];
   private muted = true;
   private running = false;
-  private readonly immersive: boolean;
 
   constructor(
     private container: HTMLElement,
@@ -23,7 +23,7 @@ export class ARExperience {
     private characterMode = false,
     private clientConfig?: ClientConfig,
   ) {
-    this.immersive = clientConfig?.playbackMode === 'immersive';
+
   }
 
   async start(): Promise<void> {
@@ -31,14 +31,14 @@ export class ARExperience {
 
     const mindFile = this.clientConfig
       ? this.clientConfig.mindFile
-      : '/assets/markers/pagina-05.mind';
+      : './assets/markers/pagina-05.mind';
 
-    const targetCount = this.clientConfig ? this.clientConfig.targets.length : 1;
+
 
     this.mindar = new MindARThree({
       container: this.container,
       imageTargetSrc: mindFile,
-      maxTrack: targetCount,
+      maxTrack: 1,
       uiLoading: 'no',
       uiScanning: 'no',
       uiError: 'no',
@@ -51,19 +51,31 @@ export class ARExperience {
     const { renderer, scene, camera } = this.mindar;
 
     if (this.clientConfig) {
-      this.overlays = this.clientConfig.targets.map(t => new VideoOverlay(t.videoSrc));
+      this.overlays = this.clientConfig.targets.map(t => {
+        const mode = t.playbackMode ?? this.clientConfig?.playbackMode;
+
+        if (mode === 'immersive') return null;
+
+        if (t.kind === 'flow') return new FlowOverlay();
+        if (t.kind === 'elephant') return new ElephantOverlay();
+
+        return new VideoOverlay(t.videoSrc);
+      });
 
       this.overlays.forEach((overlay, idx) => {
-        overlay.setMuted(this.muted);
         const anchor = this.mindar!.addAnchor(idx);
-        anchor.group.add(overlay.getGroup());
+
+        if (overlay) {
+          overlay.setMuted(this.muted);
+          anchor.group.add(overlay.getGroup());
+        }
 
         anchor.onTargetFound = () => {
-          if (!this.immersive) overlay.resume();
+          overlay?.resume();
           this.callbacks.onTargetFound(idx);
         };
         anchor.onTargetLost = () => {
-          if (!this.immersive) overlay.pause();
+          overlay?.pause();
           this.callbacks.onTargetLost(idx);
         };
       });
@@ -85,7 +97,7 @@ export class ARExperience {
     renderer.setAnimationLoop(() => {
       this.overlays.forEach(o => {
         if (o instanceof FlowOverlay) o.update(camera);
-        else o.update();
+        else o?.update();
       });
       renderer.render(scene, camera);
     });
@@ -101,12 +113,12 @@ export class ARExperience {
 
   setMuted(muted: boolean): void {
     this.muted = muted;
-    this.overlays.forEach(o => o.setMuted(muted));
+    this.overlays.forEach(o => o?.setMuted(muted));
   }
 
   replayGreeting(): void {
     this.overlays.forEach(o => {
-      if (o instanceof CharacterOverlay || o instanceof FlowOverlay) o.replay();
+      if (o instanceof CharacterOverlay || o instanceof FlowOverlay || o instanceof ElephantOverlay) o.replay();
     });
   }
 
@@ -116,7 +128,7 @@ export class ARExperience {
       try { this.mindar.stop(); } catch { /* ignore */ }
       this.mindar = null;
     }
-    this.overlays.forEach(o => o.dispose());
+    this.overlays.forEach(o => o?.dispose());
     this.overlays = [];
     this.running = false;
   }

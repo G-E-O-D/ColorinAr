@@ -1,0 +1,20 @@
+{
+  "name": "colorinar",
+  "compatibility_date": "2026-12-10",
+  "workers_dev": true,
+  "routes": [
+    {
+      "pattern": "colorincolorete.com.ar/cobravida",
+      "zone_name": "colorincolorete.com.ar"
+    },
+    {
+      "pattern": "colorincolorete.com.ar/cobravida/*",
+      "zone_name": "colorincolorete.com.ar"
+    }
+  ],
+  "assets": {
+    "directory": "./dist",
+    "base_path": "/cobravida",
+    "not_found_handling": "none"
+  }
+}

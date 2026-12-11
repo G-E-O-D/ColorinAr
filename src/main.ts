@@ -6,7 +6,7 @@ import '@fontsource/nunito/900.css';
 import { ARExperience } from './ar/ARExperience';
 import { ImmersivePlayer } from './ar/ImmersivePlayer';
 import { SimulationMode } from './simulation/SimulationMode';
-import { getClient, ClientConfig } from './clients/index';
+import { getDefaultClient, ClientConfig } from './clients/index';
 
 type AppState = 'splash' | 'loading' | 'denied' | 'ar' | 'simulation' | 'error';
 
@@ -16,10 +16,13 @@ class App {
   private immersivePlayer: ImmersivePlayer | null = null;
   private sim: SimulationMode | null = null;
   private readonly params = new URLSearchParams(location.search);
-  private readonly characterMode = ['3d','flow'].includes(this.params.get('modo') ?? '');
+  private readonly characterMode = ['3d','flow','cuento'].includes(
+    this.params.get('modo') ?? 'cuento'
+  );
   private readonly clientConfig: ClientConfig | undefined = (() => {
-    const id = this.params.get('cliente');
-    return id ? getClient(id) : undefined;
+    const mode = this.params.get('modo') ?? '';
+    return ['3d','flow','video'].includes(mode)
+      ? undefined : getDefaultClient();
   })();
   private soundEnabled = this.characterMode;
 
@@ -37,7 +40,7 @@ class App {
     this.applyScanFrame();
     document.querySelectorAll<HTMLElement>('.only-3d').forEach(el => { el.hidden = !this.characterMode; });
     const modeLink = document.getElementById('btn-mode') as HTMLAnchorElement | null;
-    if (modeLink && this.characterMode) { modeLink.href = '/'; modeLink.textContent = 'Volver a la experiencia de video'; }
+    if (modeLink && this.characterMode) { modeLink.href = './?modo=video'; modeLink.textContent = 'Volver a la experiencia de video'; }
     this.updateSoundButton();
     this.setState('splash');
   }
@@ -121,7 +124,7 @@ class App {
 
     const mindExists = await this.checkMindFile();
     if (!mindExists) {
-      const mindFile = this.clientConfig ? this.clientConfig.mindFile : '/assets/markers/pagina-05.mind';
+      const mindFile = this.clientConfig ? this.clientConfig.mindFile : './assets/markers/pagina-05.mind';
       this.showError(
         `El archivo de marcador <code>${mindFile}</code> no se encontró.<br>` +
         'Abrí <strong>/tools/compile-marker.html</strong> para generarlo ' +
@@ -144,9 +147,11 @@ class App {
     this.setLoadingText('Cargando experiencia AR…');
 
     try {
-      const isImmersive = this.clientConfig?.playbackMode === 'immersive';
+      const hasImmersive = this.clientConfig?.targets.some(t =>
+        (t.playbackMode ?? this.clientConfig?.playbackMode) === 'immersive'
+      );
 
-      if (isImmersive) {
+      if (hasImmersive) {
         this.immersivePlayer = new ImmersivePlayer();
         this.immersivePlayer.setMuted(!this.soundEnabled);
         this.immersivePlayer.onClose = () => {
@@ -158,16 +163,26 @@ class App {
       const container = document.getElementById('mindar-container')!;
       this.ar = new ARExperience(container, {
         onTargetFound: (idx) => {
-          if (isImmersive && this.clientConfig) {
-            const src = this.clientConfig.targets[idx]?.videoSrc;
-            if (src) this.immersivePlayer?.show(src);
+          const target = this.clientConfig?.targets[idx];
+          const mode = target?.playbackMode ?? this.clientConfig?.playbackMode;
+
+          if (mode === 'immersive' && target) {
+            this.showScanning(false);
+            this.foundBadge.classList.add('hidden');
+            this.immersivePlayer?.show(target.videoSrc);
           } else {
+            if (this.immersivePlayer?.isPlaying()) {
+              this.immersivePlayer.hide();
+            }
             this.showScanning(false);
             this.showFoundBadge();
           }
         },
-        onTargetLost: () => {
-          if (!isImmersive) {
+        onTargetLost: (idx) => {
+          const target = this.clientConfig?.targets[idx];
+          const mode = target?.playbackMode ?? this.clientConfig?.playbackMode;
+
+          if (mode !== 'immersive' && !this.immersivePlayer?.isPlaying()) {
             this.showScanning(true);
             this.foundBadge.classList.add('hidden');
           }
@@ -266,10 +281,10 @@ class App {
   private async checkMindFile(): Promise<boolean> {
     const mindFile = this.clientConfig
       ? this.clientConfig.mindFile
-      : '/assets/markers/pagina-05.mind';
+      : './assets/markers/pagina-05.mind';
     try {
       const res = await fetch(mindFile, { method: 'HEAD' });
-      return res.ok;
+      return res.ok && !res.headers.get('content-type')?.includes('text/html');
     } catch { return false; }
   }
 }

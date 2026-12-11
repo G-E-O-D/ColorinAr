@@ -7,7 +7,7 @@ export class VideoOverlay {
   private readonly texture: THREE.VideoTexture;
   private dimensionsReady = false;
 
-  constructor(private readonly videoSrc = '/assets/videos/pagina-05.mp4') {
+  constructor(private readonly videoSrc = './assets/videos/pagina-05.mp4') {
     this.group = new THREE.Group();
     this.group.visible = false;
 

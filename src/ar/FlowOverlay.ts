@@ -16,7 +16,7 @@ export class FlowOverlay {
   constructor(){
     this.group.visible=false;
     const v=this.video;
-    v.src='/assets/videos/benja-color-alpha.mp4';v.preload='auto';v.playsInline=true;
+    v.src='./assets/videos/benja-color-alpha.mp4';v.preload='auto';v.playsInline=true;
     v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.loop=false;v.muted=true;
     v.style.cssText='position:fixed;width:1px;height:1px;left:-2px;top:-2px;opacity:0;pointer-events:none;';
     document.body.appendChild(v);
